@@ -244,6 +244,24 @@ details p{color:var(--mute);margin-top:10px;font-size:.96rem}
 footer{padding:40px 0 48px;color:var(--mute);font-size:.88rem}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.cb-fab{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;border:0;cursor:pointer;background:var(--brand);color:#fff;font:700 15px var(--font);padding:14px 20px;border-radius:999px;box-shadow:0 10px 30px #3b4cca55}
+.cb-fab:hover{filter:brightness(1.08)}
+.cb{position:fixed;right:20px;bottom:20px;z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 40px));display:none;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 70px #10182833;overflow:hidden}
+.cb.on{display:flex}
+.cb-h{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--brand);color:#fff}
+.cb-h b{display:block;font-size:15px;line-height:1.2}.cb-h small{opacity:.85;font-size:12px}
+.cb-x{margin-left:auto;background:#ffffff26;border:0;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px}
+.cb-m{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.cb-m .m{max-width:86%;padding:10px 14px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-line}
+.cb-m .b{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.cb-m .u{background:var(--wa-soft);align-self:flex-end;border-bottom-right-radius:4px}
+.cb-m a.btn{align-self:flex-start;font-size:14px;padding:10px 16px}
+.cb-q{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.cb-q button{border:1px solid var(--line);background:var(--brand-soft);color:var(--brand);font:600 13px var(--font);padding:7px 12px;border-radius:999px;cursor:pointer}
+.cb-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.cb-f input{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px var(--font)}
+.cb-f button{border:0;background:var(--brand);color:#fff;font:700 14px var(--font);padding:0 16px;border-radius:12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -490,6 +508,48 @@ const kb={'Check stock':['Do you have ORS sachets?','Yes, in stock at the main b
 function say(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;bm.appendChild(d);bm.scrollTop=bm.scrollHeight;return d}
 say('b','Hi, I am the shop assistant. What do you need?');
 Object.keys(kb).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=()=>{qr.querySelectorAll('button').forEach(x=>x.disabled=true);say('u',kb[k][0]);const t=say('b','...');setTimeout(()=>{t.textContent=kb[k][1];qr.querySelectorAll('button').forEach(x=>x.disabled=false);bm.scrollTop=bm.scrollHeight},800)};qr.appendChild(b)});
+</script>
+
+<button class="cb-fab" id="cbo" type="button" aria-label="Chat with Replyloom assistant">Ask Replyloom</button>
+<section class="cb" id="cb" role="dialog" aria-label="Replyloom assistant">
+  <div class="cb-h"><div><b>Replyloom assistant</b><small>Answers about services, pricing and demos</small></div><button class="cb-x" id="cbx" type="button" aria-label="Close chat">&times;</button></div>
+  <div class="cb-m" id="cbm" aria-live="polite"></div>
+  <div class="cb-q" id="cbq"></div>
+  <form class="cb-f" id="cbf"><input id="cbi" placeholder="Type your question" aria-label="Your question" autocomplete="off"><button type="submit">Send</button></form>
+</section>
+<script>
+(function(){
+const WA='https://wa.me/917981089252?text=';
+const K=[
+ [/pric|cost|how much|rate|charge|budget|fee|\\bplans?\\b/,'Starting prices:\nWhatsApp AI bot: from \u20b94,999\nWebsite with admin panel: from \u20b97,999\nAI assistant on your data: from \u20b99,499\nBackend and deployment: from \u20b95,999\nCare plan: \u20b9999 to \u20b92,499 a month. Final price depends on scope; you get a fixed quote first.'],
+ [/\\bbots?\\b|whatsapp|chatbot/,'The WhatsApp bot answers your customers on your number: stock, timings, prices, orders and bookings. It hands over to you when it cannot answer. Starts at \u20b94,999.'],
+ [/where|countr|india|abroad|overseas|remote|world|germany|europe|\\busa?\\b|\\buk\\b|dubai|singapore|australia/,'We work with clients anywhere. Everything runs online and the chat happens on WhatsApp or email.'],
+ [/web|site|admin|panel|page/,'A fast mobile website plus an admin panel where you edit content, products and orders yourself. Starts at \u20b97,999.'],
+ [/\\bai\\b|assistant|pdf|document|\\bdata\\b|knowledge/,'An assistant that answers questions from your own PDFs, price lists and records, and shows the source. Starts at \u20b99,499.'],
+ [/backend|api|deploy|host|server|database/,'APIs, databases and hosting that keep running, with docs and a handover. Starts at \u20b95,999.'],
+ [/demo|trial|sample|free|try/,'Yes, the first working demo for your business is free and ready within 48 hours. Tell us your business type on WhatsApp.'],
+ [/time|long|days|deliver|when|fast|week/,'Demo in 48 hours. A bot usually goes live in 1 to 2 weeks; a website with admin panel in 2 to 3 weeks, depending on content.'],
+ [/pay|advance|upfront|refund|invoice/,'Payment is 50% to start and 50% on delivery. You approve the demo before paying the balance.'],
+ [/who|about|sana|yash|owner|team/,'Replyloom is run by Sana Yaswanth Raj Mouli, an independent AI systems engineer. You deal with him directly.'],
+ [/contact|talk|call|reach|human|whatsapp number|email/,'The fastest way is WhatsApp. Tap the button below.']
+];
+const Q=['Pricing','What do you build?','Free demo','How long does it take?','Payment terms'];
+const m=document.getElementById('cbm'),q=document.getElementById('cbq'),o=document.getElementById('cb'),fab=document.getElementById('cbo');
+function say(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight}
+function cta(t){const a=document.createElement('a');a.className='btn btn-wa';a.target='_blank';a.rel='noopener';a.href=WA+encodeURIComponent(t||'Hi Replyloom, I want a free demo for my business.');a.textContent='Continue on WhatsApp';m.appendChild(a);m.scrollTop=m.scrollHeight}
+let pend=0;
+function ask(t){
+ if(pend)return;pend=1;say('u',t);const l=t.toLowerCase();
+ let r=K.find(k=>k[0].test(l));
+ if(/what do you build|services|offer/.test(l))r=[0,'Four things: WhatsApp AI bots, websites with admin panels, AI assistants on your data, and backend with deployment.'];
+ setTimeout(()=>{say('b',r?r[1]:'I may not have that one. Send it on WhatsApp and you get a real answer.');cta('Hi Replyloom, my question: '+t);pend=0},350);
+}
+Q.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>ask(x);q.appendChild(b)});
+say('b','Hi, I can answer questions about our services, prices and the free demo. What would you like to know?');
+const open=v=>{o.classList.toggle('on',v);fab.style.display=v?'none':'flex';if(v)document.getElementById('cbi').focus()};
+fab.onclick=()=>open(true);document.getElementById('cbx').onclick=()=>open(false);
+document.getElementById('cbf').onsubmit=e=>{e.preventDefault();const i=document.getElementById('cbi'),v=i.value.trim();if(v){i.value='';ask(v)}};
+})();
 </script>
 </body>
 </html>
